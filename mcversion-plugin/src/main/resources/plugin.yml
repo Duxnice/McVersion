@@ -1,0 +1,9 @@
+﻿name: McVersion
+main: com.mcplugin.mcversion.plugin.McVersionPlugin
+version: ${project.version}
+api-version: '1.18'
+folia-supported: true
+load: STARTUP
+description: Compatibility provider for multi-version Minecraft plugins.
+authors:
+  - Dux

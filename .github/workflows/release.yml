@@ -1,0 +1,53 @@
+name: Release McVersion
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build and test
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+      - name: Resolve release artifact
+        id: artifact
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          JAR="mcversion-plugin/target/McVersion-${VERSION}.jar"
+
+          if [[ ! -f "${JAR}" ]]; then
+            echo "Expected release artifact was not generated: ${JAR}" >&2
+            exit 1
+          fi
+
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "jar=${JAR}" >> "${GITHUB_OUTPUT}"
+
+      - name: Create GitHub Release and upload JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${GITHUB_REF_NAME}"
+          "${{ steps.artifact.outputs.jar }}"
+          --verify-tag
+          --title "McVersion ${{ steps.artifact.outputs.version }}"
+          --generate-notes
