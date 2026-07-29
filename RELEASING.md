@@ -4,18 +4,16 @@ The GitHub Actions release workflow builds, tests, creates a GitHub Release, and
 
 ## One-Time Repository Setup
 
-Create an empty GitHub repository without generating a README, license, or `.gitignore`. From the McVersion directory, run:
+The repository is hosted at `https://github.com/Duxnice/McVersion`. The one-time setup has already been completed. For reference, the commands were:
 
 ```powershell
 git init
 git branch -M main
-git remote add origin https://github.com/OWNER/REPOSITORY.git
+git remote add origin https://github.com/Duxnice/McVersion.git
 git add .
 git commit -m "Release McVersion 1.0.0"
 git push -u origin main
 ```
-
-Replace `OWNER/REPOSITORY` with the actual GitHub repository.
 
 ## Publish Version 1.0.0
 

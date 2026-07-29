@@ -4,6 +4,8 @@ McVersion is a compatibility API for Minecraft server development. It provides a
 
 The project isolates platform-specific logic behind one API so developers can maintain a single codebase across supported server versions.
 
+[Download the latest release](https://github.com/Duxnice/McVersion/releases/latest)
+
 ## Features
 
 - Detects the active Minecraft version, server software, compatibility family, and Folia runtime.
@@ -48,7 +50,7 @@ McVersion resolves compatibility by version family and runtime capabilities. Pat
 
 ## Installation
 
-1. Download `McVersion-1.0.0.jar` from the latest GitHub Release.
+1. Download `McVersion-1.0.0.jar` from the [latest GitHub Release](https://github.com/Duxnice/McVersion/releases/latest).
 2. Stop the Minecraft server.
 3. Copy the JAR into the server's `plugins/` directory.
 4. Start the server.
