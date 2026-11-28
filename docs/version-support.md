@@ -13,6 +13,10 @@ McVersion supports version families, not every patch as a separate adapter.
 
 Patch versions in the same family are supported when capability checks pass. McVersion disables or falls back for missing optional features instead of hard-crashing dependent plugins.
 
+The supported range starts at `1.18.2`. Year-based releases are accepted only
+within the tested `26.x` family; a future major family requires an explicit
+resolver update even if its capabilities appear similar.
+
 ## Maven artifact notes
 
 The build compiles against `org.spigotmc:spigot-api:1.18.2-R0.1-SNAPSHOT` as the Java 17 baseline.

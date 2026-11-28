@@ -78,11 +78,11 @@ public final class ReflectiveFoliaSchedulerBridge implements SchedulerBridge {
             Object scheduler = server.getClass().getMethod("getGlobalRegionScheduler").invoke(server);
             Consumer<Object> consumer = ignored -> task.run();
             if (periodTicks != null) {
-                return invokeByArity(scheduler, methodName, 4, plugin, consumer, delayTicks, periodTicks);
+                return invokeCompatible(scheduler, methodName, plugin, consumer, delayTicks, periodTicks);
             }
             return delayTicks == null
-                    ? invokeByArity(scheduler, methodName, 2, plugin, consumer)
-                    : invokeByArity(scheduler, methodName, 3, plugin, consumer, delayTicks);
+                    ? invokeCompatible(scheduler, methodName, plugin, consumer)
+                    : invokeCompatible(scheduler, methodName, plugin, consumer, delayTicks);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             warn(plugin, methodName, ex);
             return Optional.empty();
@@ -95,11 +95,11 @@ public final class ReflectiveFoliaSchedulerBridge implements SchedulerBridge {
             Object scheduler = server.getClass().getMethod("getRegionScheduler").invoke(server);
             Consumer<Object> consumer = ignored -> task.run();
             if (periodTicks != null) {
-                return invokeByArity(scheduler, methodName, 5, plugin, location, consumer, delayTicks, periodTicks);
+                return invokeCompatible(scheduler, methodName, plugin, location, consumer, delayTicks, periodTicks);
             }
             return delayTicks == null
-                    ? invokeByArity(scheduler, methodName, 3, plugin, location, consumer)
-                    : invokeByArity(scheduler, methodName, 4, plugin, location, consumer, delayTicks);
+                    ? invokeCompatible(scheduler, methodName, plugin, location, consumer)
+                    : invokeCompatible(scheduler, methodName, plugin, location, consumer, delayTicks);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             warn(plugin, methodName, ex);
             return Optional.empty();
@@ -112,20 +112,20 @@ public final class ReflectiveFoliaSchedulerBridge implements SchedulerBridge {
             Consumer<Object> consumer = ignored -> task.run();
             Runnable retired = () -> plugin.getLogger().fine("Folia entity task retired before execution.");
             if (periodTicks != null) {
-                return invokeByArity(scheduler, methodName, 5, plugin, consumer, retired, delayTicks, periodTicks);
+                return invokeCompatible(scheduler, methodName, plugin, consumer, retired, delayTicks, periodTicks);
             }
             return delayTicks == null
-                    ? invokeByArity(scheduler, methodName, 3, plugin, consumer, retired)
-                    : invokeByArity(scheduler, methodName, 4, plugin, consumer, retired, delayTicks);
+                    ? invokeCompatible(scheduler, methodName, plugin, consumer, retired)
+                    : invokeCompatible(scheduler, methodName, plugin, consumer, retired, delayTicks);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             warn(plugin, methodName, ex);
             return Optional.empty();
         }
     }
 
-    private Optional<ScheduledTaskHandle> invokeByArity(Object target, String methodName, int parameterCount, Object... args)
+    private Optional<ScheduledTaskHandle> invokeCompatible(Object target, String methodName, Object... args)
             throws InvocationTargetException, IllegalAccessException {
-        Optional<Method> method = findMethod(target, methodName, parameterCount);
+        Optional<Method> method = findMethod(target, methodName, args);
         if (method.isEmpty()) {
             return Optional.empty();
         }
@@ -133,13 +133,45 @@ public final class ReflectiveFoliaSchedulerBridge implements SchedulerBridge {
         return Optional.of(task == null ? NoopScheduledTaskHandle.INSTANCE : new ReflectiveScheduledTaskHandle(task));
     }
 
-    private Optional<Method> findMethod(Object target, String methodName, int parameterCount) {
+    static Optional<Method> findMethod(Object target, String methodName, Object... args) {
         for (Method method : target.getClass().getMethods()) {
-            if (method.getName().equals(methodName) && method.getParameterCount() == parameterCount) {
+            if (method.getName().equals(methodName) && parametersAccept(method.getParameterTypes(), args)) {
+                method.trySetAccessible();
                 return Optional.of(method);
             }
         }
         return Optional.empty();
+    }
+
+    private static boolean parametersAccept(Class<?>[] parameterTypes, Object[] args) {
+        if (parameterTypes.length != args.length) {
+            return false;
+        }
+        for (int index = 0; index < parameterTypes.length; index++) {
+            if (args[index] == null) {
+                if (parameterTypes[index].isPrimitive()) {
+                    return false;
+                }
+            } else if (!boxed(parameterTypes[index]).isInstance(args[index])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static Class<?> boxed(Class<?> type) {
+        if (!type.isPrimitive()) {
+            return type;
+        }
+        if (type == long.class) return Long.class;
+        if (type == int.class) return Integer.class;
+        if (type == boolean.class) return Boolean.class;
+        if (type == double.class) return Double.class;
+        if (type == float.class) return Float.class;
+        if (type == byte.class) return Byte.class;
+        if (type == short.class) return Short.class;
+        if (type == char.class) return Character.class;
+        return type;
     }
 
     private void warn(JavaPlugin plugin, String operation, Exception ex) {

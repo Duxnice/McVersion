@@ -3,10 +3,14 @@ package com.mcplugin.mcversion.platform.bukkit.util;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.Plugin;
 
 public final class KeyFactory {
+    private static final Pattern VALID_NAMESPACE = Pattern.compile("[a-z0-9._-]+");
+    private static final Pattern VALID_KEY = Pattern.compile("[a-z0-9/._-]+");
+
     private KeyFactory() {
     }
 
@@ -15,7 +19,11 @@ public final class KeyFactory {
         if (rawKey == null || rawKey.isBlank()) {
             throw new IllegalArgumentException("Namespaced key must not be blank.");
         }
-        return new NamespacedKey(plugin, sanitizeKey(rawKey));
+        String normalized = rawKey.trim().toLowerCase(Locale.ROOT);
+        if (!VALID_KEY.matcher(normalized).matches()) {
+            throw new IllegalArgumentException("Invalid namespaced key: " + rawKey);
+        }
+        return new NamespacedKey(plugin, normalized);
     }
 
     public static Optional<NamespacedKey> resolveMinecraftKey(String raw) {
@@ -32,8 +40,9 @@ public final class KeyFactory {
             key = normalized.substring(separator + 1);
         }
 
-        namespace = sanitizeNamespace(namespace);
-        key = sanitizeKey(key);
+        if (!VALID_NAMESPACE.matcher(namespace).matches() || !VALID_KEY.matcher(key).matches()) {
+            return Optional.empty();
+        }
         try {
             return Optional.of(new NamespacedKey(namespace, key));
         } catch (IllegalArgumentException ex) {
@@ -41,13 +50,4 @@ public final class KeyFactory {
         }
     }
 
-    private static String sanitizeNamespace(String namespace) {
-        String sanitized = namespace.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
-        return sanitized.isBlank() ? "minecraft" : sanitized;
-    }
-
-    private static String sanitizeKey(String key) {
-        String sanitized = key.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        return sanitized.isBlank() ? "value" : sanitized;
-    }
 }

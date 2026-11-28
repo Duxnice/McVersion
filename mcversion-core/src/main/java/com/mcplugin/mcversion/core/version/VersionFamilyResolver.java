@@ -8,7 +8,7 @@ public final class VersionFamilyResolver {
     }
 
     public static VersionFamily resolve(MinecraftVersion version) {
-        if (version.major() >= 26) {
+        if (version.major() == 26) {
             return VersionFamily.MC_26_PLUS;
         }
 
@@ -17,7 +17,9 @@ public final class VersionFamilyResolver {
         }
 
         return switch (version.minor()) {
-            case 18 -> VersionFamily.MC_1_18;
+            case 18 -> version.patch() >= 2
+                    ? VersionFamily.MC_1_18
+                    : VersionFamily.UNKNOWN;
             case 19 -> VersionFamily.MC_1_19;
             case 20 -> version.patch() <= 4
                     ? VersionFamily.MC_1_20_LEGACY

@@ -32,10 +32,21 @@ final class ReflectiveScheduledTaskHandle implements ScheduledTaskHandle {
             return null;
         }
         try {
-            Method method = task.getClass().getMethod(methodName);
+            Method method = resolveMethod(task.getClass(), methodName);
+            method.trySetAccessible();
             return method.invoke(task);
         } catch (ReflectiveOperationException ignored) {
             return null;
         }
+    }
+
+    private static Method resolveMethod(Class<?> type, String methodName) throws NoSuchMethodException {
+        for (Class<?> iface : type.getInterfaces()) {
+            try {
+                return iface.getMethod(methodName);
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        return type.getMethod(methodName);
     }
 }

@@ -22,7 +22,10 @@ class VersionFamilyResolverTest {
     @Test
     void rejectsUnsupportedFamilies() {
         assertFamily("1.17.1", VersionFamily.UNKNOWN);
+        assertFamily("1.18.0", VersionFamily.UNKNOWN);
+        assertFamily("1.18.1", VersionFamily.UNKNOWN);
         assertFamily("2.0", VersionFamily.UNKNOWN);
+        assertFamily("27.1", VersionFamily.UNKNOWN);
     }
 
     private static void assertFamily(String raw, VersionFamily expected) {

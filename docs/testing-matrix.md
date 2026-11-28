@@ -17,6 +17,7 @@
 - [x] `1.21.11 -> MC_1_21`
 - [x] `26.1.2 -> MC_26_PLUS`
 - [x] `26.2 -> MC_26_PLUS`
+- [x] versions below `1.18.2` and year-based majors after `26.x` are rejected
 - [x] malformed/overflowing versions are rejected
 - [x] diagnostics explain only disabled features
 

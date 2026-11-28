@@ -46,6 +46,9 @@ public final class BukkitRegistryBridge implements RegistryBridge {
         }
         NamespacedKey namespacedKey = resolved.get();
         for (EntityType type : EntityType.values()) {
+            if (type == EntityType.UNKNOWN) {
+                continue;
+            }
             if (type.getKey().equals(namespacedKey)
                     || type.name().equalsIgnoreCase(namespacedKey.getKey())) {
                 return Optional.of(type);

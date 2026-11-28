@@ -1,8 +1,5 @@
 package com.mcplugin.mcversion.api;
 
-/**
- * Public entry point used by dependent plugins.
- */
 public interface McVersionApi {
     RuntimeServer server();
 

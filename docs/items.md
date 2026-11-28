@@ -14,4 +14,9 @@ servers or when the component API is unavailable.
 
 Current custom data storage uses `PersistentDataContainer` under the McVersion plugin namespace. It does not write raw NMS tags.
 
+Custom-data keys are trimmed, normalized to lowercase, and must contain only
+`a-z`, `0-9`, `/`, `.`, `_`, or `-`. Invalid keys throw
+`IllegalArgumentException`; they are never rewritten to another key because
+that could make distinct inputs overwrite the same stored value.
+
 Methods return the same `ItemStack` instance after mutation where possible. If the item or metadata is unavailable, methods return the original value without crashing.

@@ -121,8 +121,7 @@ public final class RuntimeServerDetector {
     }
 
     private static boolean hasFoliaRuntime() {
-        // Paper exposes Folia-compatible scheduler methods as safe fallbacks.
-        // Their presence is an API capability, not proof of regionised ticking.
+
         return ClassCapabilities.hasClass("io.papermc.paper.threadedregions.RegionizedServer");
     }
 

@@ -46,13 +46,9 @@ public final class DefaultFeatureFlags implements FeatureFlags {
         boolean modernRegistry = isModernRegistryVersion(runtime) && ClassCapabilities.hasClass("org.bukkit.Registry");
         boolean foliaScheduler = runtime.isFolia();
         boolean entityScheduler = foliaScheduler && ClassCapabilities.hasMethod("org.bukkit.entity.Entity", "getScheduler");
-        // The facade can always deliver titles/action bars, but true packet-level
-        // operations (for example fake entity spawning) are not implemented yet.
+
         boolean packetBridge = false;
 
-        // Paper Pathfinder API: requires both MeleeAttackGoal (Paper goal class) and
-        // getPathfinder() method on Mob (available on Paper 1.13+).
-        // On pure Spigot neither of these classes/methods is present.
         boolean customEntityGoals =
                 ClassCapabilities.hasClass("org.bukkit.entity.ai.goal.MeleeAttackGoal")
                 && ClassCapabilities.hasMethod("org.bukkit.entity.Mob", "getPathfinder");
